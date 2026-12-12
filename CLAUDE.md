@@ -17,7 +17,7 @@ A chess tournament organization app for tournament organizers and arbiters.
 - State management: Riverpod
 - Routing: go_router
 - Local database: drift (SQLite)
-- Feature-first layout: `lib/features/<feature>/` for screens and logic, `lib/core/` for shared data, UI and routing code.
+- Feature-first layout: `lib/features/<feature>/` for screens and logic, `lib/core/` for shared data, UI and routing code. Domain models live in `lib/core/models/` (freezed, mixing in `SyncEntity`).
 
 Issue #1 confirms these choices; if it changes them, update this file.
 
@@ -29,7 +29,7 @@ flutter run -d windows
 flutter analyze
 flutter test
 dart format .
-dart run build_runner build --delete-conflicting-outputs   # after changing drift/Riverpod/freezed code
+dart run build_runner build   # after cloning and after changing drift/Riverpod/freezed code (generated files are not committed)
 ```
 
 ## Workflow: one issue per thread

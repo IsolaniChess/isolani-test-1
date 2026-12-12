@@ -31,13 +31,13 @@ runs:
       shell: bash
       run: flutter pub get --enforce-lockfile
 
-    # drift and Riverpod generators are added later (#4). This step turns on
-    # by itself once build_runner is in pubspec.yaml.
+    # Generated files (freezed, json_serializable, later drift and Riverpod)
+    # are not checked in, so they are built here before analyze and test.
     - name: Run code generation
       shell: bash
       run: |
         if grep -qE '^\s+build_runner:' pubspec.yaml; then
-          dart run build_runner build --delete-conflicting-outputs
+          dart run build_runner build
         else
           echo "build_runner not used yet; skipping code generation."
         fi
