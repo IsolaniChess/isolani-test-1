@@ -1,0 +1,35 @@
+name: Set up Flutter project
+description: >
+  Installs the pinned Flutter SDK, fetches dependencies and runs code
+  generation when the project uses build_runner.
+
+inputs:
+  flutter-version:
+    description: Flutter SDK version (stable channel).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install Flutter ${{ inputs.flutter-version }}
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        flutter-version: ${{ inputs.flutter-version }}
+        cache: true
+        pub-cache: true
+
+    - name: Fetch dependencies
+      shell: bash
+      run: flutter pub get --enforce-lockfile
+
+    # drift and Riverpod generators are added later (#4). This step turns on
+    # by itself once build_runner is in pubspec.yaml.
+    - name: Run code generation
+      shell: bash
+      run: |
+        if grep -qE '^\s+build_runner:' pubspec.yaml; then
+          dart run build_runner build --delete-conflicting-outputs
+        else
+          echo "build_runner not used yet; skipping code generation."
+        fi

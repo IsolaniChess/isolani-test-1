@@ -27,13 +27,51 @@ available.
 flutter run -d windows   # or: -d macos, -d linux
 ```
 
-Other useful commands:
+Release build:
 
 ```sh
-flutter test             # run tests
-flutter analyze          # static analysis
-flutter build windows    # release build (or macos / linux)
+flutter build windows    # or: macos, linux
 ```
+
+## Code quality
+
+Run these before you open a pull request. CI runs the same checks and fails if
+any of them fail.
+
+```sh
+dart format .                                  # format the code
+dart format --output=none --set-exit-if-changed .  # check only, as CI does
+flutter analyze                                # lints; infos fail CI too
+flutter test                                   # unit and widget tests
+```
+
+Lint rules live in [`analysis_options.yaml`](analysis_options.yaml): the
+`flutter_lints` recommended set, strict type checks (`strict-casts`,
+`strict-inference`, `strict-raw-types`) and extra rules. Generated files
+(`*.g.dart`, `*.freezed.dart`) are not analyzed.
+
+When drift or Riverpod code generation is in use, regenerate after changing
+annotated code:
+
+```sh
+dart run build_runner build --delete-conflicting-outputs
+```
+
+### Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull
+request, on pushes to `main` and on demand (Actions → CI → Run workflow):
+
+1. **Format, analyze, test** on Ubuntu: `dart format` check, `flutter analyze`,
+   `flutter test`. Code generation runs first once `build_runner` is a
+   dependency.
+2. **Build** a release for each desktop platform on its own runner:
+   - Windows and Linux on every run.
+   - macOS only on pushes to `main` and manual runs, because macOS runner
+     minutes cost ten times as much on private repos.
+
+CI uses Flutter 3.50.3 (`FLUTTER_VERSION` in the workflow). When you upgrade
+Flutter locally, update that value in the same pull request.
 
 ## Architecture
 

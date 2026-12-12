@@ -15,10 +15,7 @@ class HomeScreen extends StatelessWidget {
           children: [
             Text('Isolani', style: textTheme.displayMedium),
             const SizedBox(height: 8),
-            Text(
-              'Chess tournament management',
-              style: textTheme.titleMedium,
-            ),
+            Text('Chess tournament management', style: textTheme.titleMedium),
           ],
         ),
       ),
