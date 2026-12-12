@@ -12,6 +12,7 @@ class AppTableColumn<T> {
     this.flex = 1,
     this.numeric = false,
     this.compare,
+    this.descendingFirst = false,
     this.tooltip,
   }) : _text = null;
 
@@ -23,6 +24,7 @@ class AppTableColumn<T> {
     this.flex = 1,
     this.numeric = false,
     this.compare,
+    this.descendingFirst = false,
     this.tooltip,
   }) : _cell = null;
 
@@ -42,6 +44,10 @@ class AppTableColumn<T> {
 
   /// Orders two rows by this column. If set, clicking the header sorts by it.
   final Comparator<T>? compare;
+
+  /// Whether the first click on the header sorts in descending order, such
+  /// as highest rating first.
+  final bool descendingFirst;
 
   /// Shown when hovering the header, such as the full name of an
   /// abbreviation.
@@ -68,8 +74,9 @@ class AppTableColumn<T> {
 ///
 /// Builds only the rows on screen, so it stays fast with thousands of rows.
 /// Rows highlight on hover; with [onRowTap] they can be clicked and reached
-/// with the keyboard. Clicking a sortable column header sorts by it; clicking
-/// it again reverses the order.
+/// with the keyboard. Clicking a sortable column header sorts by it, in
+/// ascending order unless the column is [AppTableColumn.descendingFirst];
+/// clicking it again reverses the order.
 ///
 /// By default the table fills the height it is given and scrolls; set
 /// [shrinkWrap] to make it as tall as its rows, inside something that already
@@ -164,7 +171,7 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
         _ascending = !_ascending;
       } else {
         _sortColumn = column;
-        _ascending = true;
+        _ascending = !widget.columns[column].descendingFirst;
       }
       _sort();
     });

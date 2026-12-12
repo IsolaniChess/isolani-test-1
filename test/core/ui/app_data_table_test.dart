@@ -73,6 +73,36 @@ void main() {
     expect(_shownNames(tester), ['Aas', 'Lie', 'Berg', 'Dahl']);
   });
 
+  testWidgets('a descendingFirst column sorts descending on first click', (
+    tester,
+  ) async {
+    await pumpInApp(
+      tester,
+      AppDataTable<_Row>(
+        rows: _rows,
+        columns: [
+          _columns[0],
+          AppTableColumn<_Row>.text(
+            label: 'Rating',
+            numeric: true,
+            text: (r) => '${r.rating}',
+            compare: (a, b) => a.rating.compareTo(b.rating),
+            descendingFirst: true,
+          ),
+        ],
+      ),
+    );
+
+    await tester.tap(find.text('Rating'));
+    await tester.pump();
+    expect(_shownNames(tester), ['Dahl', 'Berg', 'Aas', 'Lie']);
+    expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
+
+    await tester.tap(find.text('Rating'));
+    await tester.pump();
+    expect(_shownNames(tester), ['Aas', 'Lie', 'Berg', 'Dahl']);
+  });
+
   testWidgets('re-sorts when the rows change', (tester) async {
     await pumpInApp(
       tester,
