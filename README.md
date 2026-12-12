@@ -50,11 +50,17 @@ Lint rules live in [`analysis_options.yaml`](analysis_options.yaml): the
 `strict-inference`, `strict-raw-types`) and extra rules. Generated files
 (`*.g.dart`, `*.freezed.dart`) are not analyzed.
 
-When drift or Riverpod code generation is in use, regenerate after changing
-annotated code:
+### Code generation
+
+Models use [freezed](https://pub.dev/packages/freezed) and
+[json_serializable](https://pub.dev/packages/json_serializable); drift and
+Riverpod generators will follow. Generated files are not checked in, so run
+this after cloning, after pulling changes to annotated code and after changing
+it yourself:
 
 ```sh
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build      # once
+dart run build_runner watch      # keep regenerating while you work
 ```
 
 ### Continuous integration
@@ -63,8 +69,7 @@ dart run build_runner build --delete-conflicting-outputs
 request, on pushes to `main` and on demand (Actions → CI → Run workflow):
 
 1. **Format, analyze, test** on Ubuntu: `dart format` check, `flutter analyze`,
-   `flutter test`. Code generation runs first once `build_runner` is a
-   dependency.
+   `flutter test`, after running code generation.
 2. **Build** a release for each desktop platform on its own runner:
    - Windows and Linux on every run.
    - macOS only on pushes to `main` and manual runs, because macOS runner
@@ -83,7 +88,10 @@ Flutter locally, update that value in the same pull request.
 | Local database   | [drift](https://drift.simonbinder.eu) on SQLite      | The local database is the source of truth for offline use. Drift gives type-safe queries, reactive streams for the UI and versioned migrations. Set up in #4. |
 
 Domain data is built to sync later: records use client-generated UUIDs,
-created/updated timestamps and soft deletes.
+created/updated timestamps in UTC and soft deletes. The shared domain models
+(players, tournaments, registrations, rounds, games) are immutable freezed
+classes in [`lib/core/models/`](lib/core/models/); each mixes in `SyncEntity`
+for that metadata.
 
 ### Folder structure
 
@@ -95,6 +103,7 @@ lib/
   app.dart             # root widget (theme, router)
   core/
     data/              # database, repositories, shared data code
+    models/            # domain models shared by all features
     routing/           # router and route paths
     ui/                # shared widgets and theme
   features/
