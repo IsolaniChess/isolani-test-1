@@ -101,4 +101,21 @@ void main() {
 
     await tearDownApp(tester);
   });
+
+  testWidgets('opens the widget showcase', (tester) async {
+    await pumpSettings(tester);
+
+    await tester.tap(find.text('Widget showcase'));
+    // The showcase has spinners that never settle, so pump a fixed time.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(
+      container.read(appRouterProvider).state.uri.path,
+      AppRoutes.widgetShowcase,
+    );
+    expect(find.text('Chess widgets', skipOffstage: false), findsOneWidget);
+
+    await tearDownApp(tester);
+  });
 }

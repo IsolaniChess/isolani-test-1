@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'piece_color.dart';
 import 'sync_entity.dart';
 
 part 'game.freezed.dart';
@@ -40,7 +41,22 @@ enum GameResult {
     whiteWins || draw || blackWins => true,
     whiteWinsByForfeit || blackWinsByForfeit || doubleForfeit => false,
   };
+
+  /// How the game went for the player with [color]. Forfeits count as wins
+  /// and losses; a double forfeit is a loss for both players.
+  GameOutcome outcomeFor(PieceColor color) => switch (this) {
+    draw => GameOutcome.draw,
+    doubleForfeit => GameOutcome.loss,
+    whiteWins || whiteWinsByForfeit => _winFor(color == PieceColor.white),
+    blackWins || blackWinsByForfeit => _winFor(color == PieceColor.black),
+  };
+
+  static GameOutcome _winFor(bool won) =>
+      won ? GameOutcome.win : GameOutcome.loss;
 }
+
+/// How a game went for one player.
+enum GameOutcome { win, draw, loss }
 
 /// Why a player sits out a round instead of playing.
 enum ByeType {
