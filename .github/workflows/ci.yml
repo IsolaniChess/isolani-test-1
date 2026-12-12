@@ -42,22 +42,15 @@ jobs:
   build:
     name: Build ${{ matrix.platform }}
     needs: check
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.platform == 'windows' && 'windows-latest' || matrix.platform == 'macos' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: windows
-            os: windows-latest
-          - platform: linux
-            os: ubuntu-latest
-          - platform: macos
-            os: macos-latest
         # macOS runners cost 10x the minutes of Linux on private repos, so pull
         # requests build Windows and Linux only. macOS builds on pushes to main
         # and on manual runs (Actions > CI > Run workflow).
-        exclude: ${{ fromJSON(github.event_name == 'pull_request' && '[{"platform":"macos"}]' || '[]') }}
+        platform: ${{ fromJSON(github.event_name == 'pull_request' && '["windows","linux"]' || '["windows","linux","macos"]') }}
     steps:
       - uses: actions/checkout@v7
 
