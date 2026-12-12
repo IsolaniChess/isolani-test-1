@@ -53,8 +53,9 @@ Lint rules live in [`analysis_options.yaml`](analysis_options.yaml): the
 ### Code generation
 
 Models use [freezed](https://pub.dev/packages/freezed) and
-[json_serializable](https://pub.dev/packages/json_serializable); drift and
-Riverpod generators will follow. Generated files are not checked in, so run
+[json_serializable](https://pub.dev/packages/json_serializable), and the
+database uses [drift](https://drift.simonbinder.eu). Generated files are not
+checked in, so run
 this after cloning, after pulling changes to annotated code and after changing
 it yourself:
 
@@ -69,7 +70,9 @@ dart run build_runner watch      # keep regenerating while you work
 request, on pushes to `main` and on demand (Actions → CI → Run workflow):
 
 1. **Format, analyze, test** on Ubuntu: `dart format` check, `flutter analyze`,
-   `flutter test`, after running code generation.
+   `flutter test`, after running code generation. It also checks that the
+   database schema dump in `drift_schemas/` is up to date (see
+   [Changing the database schema](#changing-the-database-schema)).
 2. **Build** a release for each desktop platform on its own runner:
    - Windows and Linux on every run.
    - macOS only on pushes to `main` and manual runs, because macOS runner
@@ -85,13 +88,54 @@ Flutter locally, update that value in the same pull request.
 | Platform         | Flutter desktop                                      | One codebase for Windows, macOS and Linux, with native performance and good support for keyboard and mouse use. |
 | State management | [Riverpod](https://riverpod.dev)                     | Compile-safe dependency injection and state, easy to test, and does not depend on the widget tree. Repositories and services can be overridden in tests. |
 | Routing          | [go_router](https://pub.dev/packages/go_router)      | The official, declarative router. Its URL-style paths and nested shell routes suit a desktop layout with a sidebar and deep links to tournaments and rounds. |
-| Local database   | [drift](https://drift.simonbinder.eu) on SQLite      | The local database is the source of truth for offline use. Drift gives type-safe queries, reactive streams for the UI and versioned migrations. Set up in #4. |
+| Local database   | [drift](https://drift.simonbinder.eu) on SQLite      | The local database is the source of truth for offline use. Drift gives type-safe queries, reactive streams for the UI and versioned migrations. See [Local database](#local-database). |
 
 Domain data is built to sync later: records use client-generated UUIDs,
 created/updated timestamps in UTC and soft deletes. The shared domain models
 (players, tournaments, registrations, rounds, games) are immutable freezed
 classes in [`lib/core/models/`](lib/core/models/); each mixes in `SyncEntity`
 for that metadata.
+
+### Local database
+
+The SQLite database is the app's source of truth. It lives in the OS app-data
+directory as `isolani.sqlite`:
+
+| OS      | Location                                              |
+| ------- | ----------------------------------------------------- |
+| Windows | `%APPDATA%\com.staidigital\isolani\`                  |
+| macOS   | `~/Library/Application Support/<bundle id>/`          |
+| Linux   | `~/.local/share/<application id>/`                    |
+
+Code lives in [`lib/core/data/`](lib/core/data/):
+
+- `database/`: drift tables (one per domain model) and the `AppDatabase`.
+- `repositories/`: the interfaces screens use, such as `PlayerRepository` and
+  `TournamentRepository`. They return models from `lib/core/models/`, hide
+  soft-deleted records, offer streams that update when data changes, and
+  stamp `updatedAt` on save. Deletes are soft deletes.
+- `drift/`: the drift implementations of those interfaces.
+- `providers.dart`: Riverpod providers for the database and repositories.
+  Features import `core/data/data.dart` and use the repository providers only.
+- `demo/`: demo data (30 fictional players and three tournaments) and the
+  service behind **Reset to demo data**. In debug builds that action is on the
+  Settings page.
+
+Tests use an in-memory database: `AppDatabase(NativeDatabase.memory())`,
+or override `appDatabaseProvider` with one in widget tests.
+
+#### Changing the database schema
+
+The schema is versioned from the start (`AppDatabase.schemaVersion`, now 1).
+To change it:
+
+1. Change the tables in `lib/core/data/database/tables.dart` and bump
+   `schemaVersion`.
+2. Run `dart run build_runner build`, then `dart run drift_dev make-migrations`.
+   This saves the new schema in `drift_schemas/` and generates step-by-step
+   migration helpers and a migration test.
+3. Write the migration in `AppDatabase.migration`, make the generated test
+   pass and commit everything, including `drift_schemas/`.
 
 ### Folder structure
 
@@ -102,17 +146,17 @@ lib/
   main.dart            # entry point
   app.dart             # root widget (theme, router)
   core/
-    data/              # database, repositories, shared data code
+    data/              # database, repositories, demo data
     models/            # domain models shared by all features
     routing/           # router and route paths
     ui/                # app shell, shortcuts and shared widgets
   features/
     home/              # dashboard
+    settings/          # settings; developer tools (reset to demo data)
     players/
     tournaments/
     rounds/
     standings/
-    settings/
 ```
 
 Each feature folder holds its own screens, widgets, providers and models.

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:isolani/app.dart';
+import 'package:isolani/core/data/data.dart';
 import 'package:isolani/core/data/tournament_name.dart';
 import 'package:isolani/core/routing/app_router.dart';
 import 'package:isolani/core/ui/app_shell.dart';
@@ -11,6 +12,8 @@ import 'package:isolani/core/ui/app_shortcuts.dart';
 import 'package:isolani/core/ui/sync_status_indicator.dart';
 import 'package:isolani/core/ui/window_title.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'core/data/test_database.dart';
 
 /// Records the titles set instead of talking to a native window.
 class FakeWindowTitleService implements WindowTitleService {
@@ -40,6 +43,13 @@ void main() {
     container = ProviderContainer(
       overrides: [
         windowTitleServiceProvider.overrideWithValue(windowTitles),
+        // Settings shows the developer tools in debug builds, which read the
+        // database: use an in-memory one, never the real app-data file.
+        appDatabaseProvider.overrideWith((ref) {
+          final db = openTestDatabase();
+          ref.onDispose(db.close);
+          return db;
+        }),
         tournamentNameProvider.overrideWith(
           (ref, id) async => tournamentNames[id],
         ),

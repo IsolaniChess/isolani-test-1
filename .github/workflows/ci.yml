@@ -39,6 +39,18 @@ jobs:
       - name: Test
         run: flutter test
 
+      # drift_schemas/ holds a dump of every released database schema, which
+      # migrations are generated and tested against. Fails if the tables
+      # changed without a new schema version, or the new dump isn't committed.
+      - name: Check database schema dump
+        run: |
+          dart run drift_dev make-migrations
+          if [ -n "$(git status --porcelain -- drift_schemas test/drift)" ]; then
+            git status --short -- drift_schemas test/drift
+            echo "::error::The drift schema changed. Bump AppDatabase.schemaVersion, run 'dart run drift_dev make-migrations' and commit the result."
+            exit 1
+          fi
+
   build:
     name: Build ${{ matrix.platform }}
     needs: check
