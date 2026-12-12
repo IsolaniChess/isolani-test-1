@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_section.dart';
 import 'app_shortcuts.dart';
 import 'sync_status_indicator.dart';
+import 'widgets/app_snack_bar.dart';
 import 'window_title.dart';
 
 /// Windows narrower than this get the compact sidebar.
@@ -96,15 +97,7 @@ class AppShell extends StatelessWidget {
     SingleActivator shortcut,
     String message,
   ) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('${shortcutLabel(shortcut)}: $message'),
-          behavior: SnackBarBehavior.floating,
-          width: 400,
-        ),
-      );
+    showAppSnackBar(context, '${shortcutLabel(shortcut)}: $message');
     return null;
   }
 }

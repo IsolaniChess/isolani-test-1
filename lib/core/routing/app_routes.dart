@@ -15,6 +15,9 @@ abstract final class AppRoutes {
   /// App settings.
   static const settings = '/settings';
 
+  /// Showcase of the shared widgets, for development.
+  static const widgetShowcase = '$settings/widgets';
+
   /// Detail page of the tournament with [id].
   static String tournament(String id) =>
       '$tournaments/${Uri.encodeComponent(id)}';

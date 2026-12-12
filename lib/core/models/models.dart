@@ -8,6 +8,7 @@ import 'sync_entity.dart';
 
 export 'game.dart';
 export 'json_converters.dart';
+export 'piece_color.dart';
 export 'player.dart';
 export 'registration.dart';
 export 'round.dart';

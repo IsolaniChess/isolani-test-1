@@ -127,4 +127,40 @@ void main() {
       expect(() => game().copyWith(boardNumber: 0), throwsAssertionError);
     });
   });
+
+  group('outcomeFor', () {
+    test('wins and losses follow the winner', () {
+      for (final result in [
+        GameResult.whiteWins,
+        GameResult.whiteWinsByForfeit,
+      ]) {
+        expect(result.outcomeFor(PieceColor.white), GameOutcome.win);
+        expect(result.outcomeFor(PieceColor.black), GameOutcome.loss);
+      }
+      for (final result in [
+        GameResult.blackWins,
+        GameResult.blackWinsByForfeit,
+      ]) {
+        expect(result.outcomeFor(PieceColor.white), GameOutcome.loss);
+        expect(result.outcomeFor(PieceColor.black), GameOutcome.win);
+      }
+    });
+
+    test('a draw is a draw for both', () {
+      for (final color in PieceColor.values) {
+        expect(GameResult.draw.outcomeFor(color), GameOutcome.draw);
+      }
+    });
+
+    test('a double forfeit is a loss for both', () {
+      for (final color in PieceColor.values) {
+        expect(GameResult.doubleForfeit.outcomeFor(color), GameOutcome.loss);
+      }
+    });
+  });
+
+  test('PieceColor.opposite', () {
+    expect(PieceColor.white.opposite, PieceColor.black);
+    expect(PieceColor.black.opposite, PieceColor.white);
+  });
 }

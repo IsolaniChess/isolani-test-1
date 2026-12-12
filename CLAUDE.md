@@ -71,6 +71,7 @@ gh project item-edit --project-id PVT_kwHOAL06pM4Bvkh8 --id "$ITEM" \
 ## Conventions
 
 - Keep UI widgets free of data access; screens read and write through repository interfaces and providers.
+- Build screens from the design system (`import 'core/ui/design_system.dart'`): `Spacing`/`Corners` instead of literal numbers, `AppButton`, `AppTextField`, `AppDataTable`, `showConfirmDialog`, `showAppSnackBar`, `EmptyState`/`LoadingState`, and the chess widgets. Colors come from the theme (`ColorScheme`, `ChessColors.of(context)`), never hard-coded. Review new widgets in the widget showcase (Settings → Widget showcase, debug builds).
 - Use enums for statuses and results, never free strings. Results: `1-0`, `½-½`, `0-1`, forfeits, unplayed.
 - Design for desktop: mouse and keyboard, hover states, keyboard shortcuts, compact density, resizable windows.
 - Commit messages: imperative and short, e.g. `Add player list screen (#7)`.

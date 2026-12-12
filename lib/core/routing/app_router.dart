@@ -5,6 +5,7 @@ import '../../features/home/home_screen.dart';
 import '../../features/players/players_screen.dart';
 import '../../features/rounds/round_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/showcase/widget_showcase_screen.dart';
 import '../../features/tournaments/tournament_detail_screen.dart';
 import '../../features/tournaments/tournaments_screen.dart';
 import '../ui/app_shell.dart';
@@ -66,6 +67,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoutes.settings,
             builder: (context, state) => const SettingsScreen(),
+            routes: [
+              GoRoute(
+                path: 'widgets',
+                builder: (context, state) => const WidgetShowcaseScreen(),
+              ),
+            ],
           ),
         ],
       ),

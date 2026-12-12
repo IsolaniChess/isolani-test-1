@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/data.dart';
+import '../../core/routing/app_routes.dart';
+import '../../core/ui/design_system.dart';
 
 /// Whether developer tools are shown: in debug builds only.
 const showDeveloperTools = kDebugMode;
@@ -23,8 +26,8 @@ final tournamentCountProvider = StreamProvider<int>(
       .map((tournaments) => tournaments.length),
 );
 
-/// Developer tools for the local database: live record counts and a
-/// "Reset to demo data" action.
+/// Developer tools: live record counts of the local database, a "Reset to
+/// demo data" action and a link to the widget showcase.
 ///
 /// For development only: callers show it only when [showDeveloperTools] is
 /// true. It is shown on the Settings page.
@@ -43,57 +46,42 @@ class DeveloperToolsPanel extends ConsumerWidget {
       _ => 'Opening database…',
     };
 
-    return Card.outlined(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Developer tools',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 4),
-            Text('Local database: $counts'),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () => _resetToDemoData(context, ref),
-              icon: const Icon(Icons.restart_alt),
-              label: const Text('Reset to demo data'),
-            ),
-          ],
-        ),
+    return SectionCard(
+      title: 'Developer tools',
+      subtitle: 'Local database: $counts',
+      child: Wrap(
+        spacing: Spacing.s,
+        runSpacing: Spacing.s,
+        children: [
+          AppButton.outlined(
+            onPressed: () => _resetToDemoData(context, ref),
+            icon: Icons.restart_alt,
+            label: 'Reset to demo data',
+          ),
+          AppButton.outlined(
+            onPressed: () => context.go(AppRoutes.widgetShowcase),
+            icon: Icons.widgets_outlined,
+            label: 'Widget showcase',
+          ),
+        ],
       ),
     );
   }
 
   Future<void> _resetToDemoData(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Reset to demo data?'),
-        content: const Text(
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Reset to demo data?',
+      message:
           'This permanently deletes all players and tournaments on this '
           'computer and replaces them with demo data.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Reset'),
-          ),
-        ],
-      ),
+      confirmLabel: 'Reset',
+      destructive: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
 
     await ref.read(demoDataServiceProvider).resetToDemoData();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Demo data loaded')));
+    showAppSnackBar(context, 'Demo data loaded', kind: SnackBarKind.success);
   }
 }
