@@ -1,0 +1,76 @@
+# Isolani
+
+A chess tournament organization app for tournament organizers and arbiters.
+
+## Product decisions
+
+- **Flutter cross-platform desktop app**: Windows, macOS, Linux. Not mobile, not web.
+- **Offline-first.** The app must work fully without internet at the venue. The local SQLite database is the source of truth; sync with a backend comes later (milestone M4).
+- **Back end deferred.** No server, accounts or rating calculations yet. Anything that needs a server goes behind an interface with a local or fake implementation.
+- **Logic runs locally.** Pairing and tiebreaks run inside the app, behind replaceable interfaces (`PairingEngine`, etc.).
+- **Sync-ready data from day one:** client-generated UUIDs (never auto-increment ids), `createdAt`/`updatedAt` in UTC, soft deletes (`deletedAt`) instead of hard deletes.
+- **Public results website:** a possible later, separate project. Don't build web-specific features in this app.
+
+## Stack
+
+- Flutter stable. The SDK is at `C:\Users\sondr\dev\flutter` on the main dev machine.
+- State management: Riverpod
+- Routing: go_router
+- Local database: drift (SQLite)
+- Feature-first layout: `lib/features/<feature>/` for screens and logic, `lib/core/` for shared data, UI and routing code.
+
+Issue #1 confirms these choices; if it changes them, update this file.
+
+## Commands
+
+```sh
+flutter pub get
+flutter run -d windows
+flutter analyze
+flutter test
+dart format .
+dart run build_runner build --delete-conflicting-outputs   # after changing drift/Riverpod/freezed code
+```
+
+## Workflow: one issue per thread
+
+The backlog is in GitHub issues on `staidigital/isolani-test-1`, tracked on the project board
+https://github.com/users/staidigital/projects/5 (milestones M1 Foundation → M2 Core tournament flow → M3 Polish & sharing → M4 Sync & publishing).
+
+When asked to "do #N":
+
+1. Read the issue (`gh issue view N`), including its acceptance criteria and dependencies. If a dependency isn't done, say so before starting.
+2. Move the card to **In progress** (see below) and assign the issue to `staidigital`.
+3. Branch from an up-to-date `main`: `<N>-<short-slug>`, e.g. `1-scaffold-flutter-app`.
+4. Implement it and tick off the acceptance criteria. Add tests for logic (models, repositories, pairing, tiebreaks).
+5. Before opening a PR, run `flutter analyze`, `flutter test` and `dart format --set-exit-if-changed .`; all must pass.
+6. Open a PR against `main` with `Closes #N` in the body and a short list of what was done, plus anything left out. Then move the card to **In review**.
+7. Don't merge; the user reviews and merges. Merging closes the issue and the board moves it to Done.
+
+Out-of-scope ideas or follow-ups go into new issues (with an `area:` label, a `priority:` label and a milestone), not into the current PR.
+
+### Moving a card on the board
+
+```sh
+# Find the item id of issue N on the board
+ITEM=$(gh project item-list 5 --owner staidigital --format json --limit 200 \
+  --jq '.items[] | select(.content.number == N) | .id')
+
+gh project item-edit --project-id PVT_kwHOAL06pM4Bvkh8 --id "$ITEM" \
+  --field-id PVTSSF_lAHOAL06pM4Bvkh8zhtkTJA --single-select-option-id <OPTION>
+```
+
+| Status | Option id |
+|---|---|
+| Backlog | `2a52606d` |
+| Ready | `a8596e28` |
+| In progress | `8c2af430` |
+| In review | `6ff27bfe` |
+| Done | `2f1ce886` |
+
+## Conventions
+
+- Keep UI widgets free of data access; screens read and write through repository interfaces and providers.
+- Use enums for statuses and results, never free strings. Results: `1-0`, `½-½`, `0-1`, forfeits, unplayed.
+- Design for desktop: mouse and keyboard, hover states, keyboard shortcuts, compact density, resizable windows.
+- Commit messages: imperative and short, e.g. `Add player list screen (#7)`.
