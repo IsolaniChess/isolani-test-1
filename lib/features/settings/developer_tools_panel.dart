@@ -27,8 +27,7 @@ final tournamentCountProvider = StreamProvider<int>(
 /// "Reset to demo data" action.
 ///
 /// For development only: callers show it only when [showDeveloperTools] is
-/// true. It lives on the placeholder home screen until the Settings page
-/// exists (#5).
+/// true. It is shown on the Settings page.
 class DeveloperToolsPanel extends ConsumerWidget {
   const DeveloperToolsPanel({super.key});
 

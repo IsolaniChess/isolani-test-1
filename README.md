@@ -119,7 +119,7 @@ Code lives in [`lib/core/data/`](lib/core/data/):
   Features import `core/data/data.dart` and use the repository providers only.
 - `demo/`: demo data (30 fictional players and three tournaments) and the
   service behind **Reset to demo data**. In debug builds that action is on the
-  home screen; it moves to Settings with the app shell (#5).
+  Settings page.
 
 Tests use an in-memory database: `AppDatabase(NativeDatabase.memory())`,
 or override `appDatabaseProvider` with one in widget tests.
@@ -149,10 +149,10 @@ lib/
     data/              # database, repositories, demo data
     models/            # domain models shared by all features
     routing/           # router and route paths
-    ui/                # shared widgets and theme
+    ui/                # app shell, shortcuts and shared widgets
   features/
-    home/              # placeholder home screen
-    settings/          # developer tools (reset to demo data)
+    home/              # dashboard
+    settings/          # settings; developer tools (reset to demo data)
     players/
     tournaments/
     rounds/
@@ -160,3 +160,23 @@ lib/
 ```
 
 Each feature folder holds its own screens, widgets, providers and models.
+
+### Navigation and shortcuts
+
+Every page sits inside the app shell (`lib/core/ui/app_shell.dart`): a
+sidebar that collapses on windows narrower than 1000 px, a slot for the sync
+status at the bottom of the sidebar, and the native window title, which shows
+the tournament being viewed. Routes are listed in
+[`lib/core/routing/app_router.dart`](lib/core/routing/app_router.dart); build
+locations with the `AppRoutes` helpers, e.g. `AppRoutes.round(id, 3)` for
+`/tournaments/<id>/rounds/3`.
+
+| Shortcut (Cmd on macOS) | Action |
+| --- | --- |
+| Ctrl+1 … Ctrl+4 | Dashboard, Tournaments, Players, Settings |
+| Ctrl+N | New item on the current page |
+| Ctrl+F | Search on the current page |
+
+The shell handles Ctrl+N and Ctrl+F with a fallback message. A page supports
+them by wrapping its content in an `Actions` widget for `NewItemIntent` or
+`SearchIntent` (see `lib/core/ui/app_shortcuts.dart`).
