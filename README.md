@@ -77,10 +77,10 @@ workflow):
    database schema dump in `drift_schemas/` is up to date (see
    [Changing the database schema](#changing-the-database-schema)).
 3. **Build** a release for each desktop platform on its own runner:
-   - Windows and Linux on every run.
-   - macOS only on pull requests into `main`, pushes to `main` and manual
-     runs, because macOS runner minutes cost ten times as much on private
-     repos.
+   Windows, Linux and macOS all build on every run. This is free because
+   the repo is public; on a private repo, macOS minutes count ten times
+   against the free allowance, so macOS would go back to building only for
+   pull requests into `main`.
 
 ### Branches
 
