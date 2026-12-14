@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 # A new push to the same branch or PR cancels the run that is still going.
@@ -19,6 +19,22 @@ env:
   FLUTTER_VERSION: 3.50.3
 
 jobs:
+  # Feature branches merge into dev; only dev merges into main. Required on
+  # main by the branch ruleset.
+  source-branch:
+    name: Source branch
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Only dev may merge into main
+        if: github.base_ref == 'main' && github.head_ref != 'dev'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          echo "::error::Pull requests into main must come from dev, not '$HEAD_REF'. Retarget this pull request to dev."
+          exit 1
+
   check:
     name: Format, analyze, test
     runs-on: ubuntu-latest
@@ -59,10 +75,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS runners cost 10x the minutes of Linux on private repos, so pull
-        # requests build Windows and Linux only. macOS builds on pushes to main
-        # and on manual runs (Actions > CI > Run workflow).
-        platform: ${{ fromJSON(github.event_name == 'pull_request' && '["windows","linux"]' || '["windows","linux","macos"]') }}
+        # macOS runners cost 10x the minutes of Linux on private repos, so
+        # macOS builds only for pull requests into main (dev -> main), pushes
+        # to main and manual runs (Actions > CI > Run workflow). Feature pull
+        # requests and pushes to dev build Windows and Linux.
+        platform: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.base_ref == 'main') && '["windows","linux","macos"]' || '["windows","linux"]') }}
     steps:
       - uses: actions/checkout@v7
 

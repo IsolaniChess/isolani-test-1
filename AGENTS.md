@@ -41,13 +41,20 @@ When asked to "do #N":
 
 1. Read the issue (`gh issue view N`), including its acceptance criteria and dependencies. If a dependency isn't done, say so before starting.
 2. Move the card to **In progress** (see below) and assign the issue to `staidigital`.
-3. Branch from an up-to-date `main`: `<N>-<short-slug>`, e.g. `1-scaffold-flutter-app`.
+3. Branch from an up-to-date `dev` (`git fetch` first, then branch from `origin/dev`): `<N>-<short-slug>`, e.g. `1-scaffold-flutter-app`.
 4. Implement it and tick off the acceptance criteria. Add tests for logic (models, repositories, pairing, tiebreaks).
 5. Before opening a PR, run `flutter analyze`, `flutter test` and `dart format --set-exit-if-changed .`; all must pass.
-6. Open a PR against `main` with `Closes #N` in the body and a short list of what was done, plus anything left out. Then move the card to **In review**.
+6. Open a PR against `dev` with `Closes #N` in the body and a short list of what was done, plus anything left out. Then move the card to **In review**.
 7. Don't merge; the user reviews and merges. Merging closes the issue and the board moves it to Done.
 
 Out-of-scope ideas or follow-ups go into new issues (with an `area:` label, a `priority:` label and a milestone), not into the current PR.
+
+### Branching
+
+- `dev` is the default and integration branch. Every feature, fix and chore branch starts from `dev` and goes back into `dev` through a PR, never into `main`.
+- `main` is the release branch. It only takes PRs from `dev`, and only when the user decides to release. Don't open a `dev` → `main` PR unless the user asks for one. CI fails any PR into `main` that comes from another branch.
+- A ruleset on `main` blocks the merge until all CI checks pass, including the macOS build. It allows merge commits only (no squash or rebase), so `dev` and `main` keep the same history.
+- If a feature branch falls behind `dev` and conflicts, merge `origin/dev` into it. Don't rebase a branch that is already pushed.
 
 ### Moving a card on the board
 
