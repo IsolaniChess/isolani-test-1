@@ -3,14 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/data/data.dart';
 import '../../core/models/models.dart';
 import '../../core/ui/app_shortcuts.dart';
 import '../../core/ui/design_system.dart';
 import 'player_filter.dart';
+import 'player_form_dialog.dart';
 import 'players_providers.dart';
 
 /// The player database: every player, with a name search, federation and
-/// club filters, and sorting by clicking the column headers.
+/// club filters, and sorting by clicking the column headers. Clicking a
+/// player (or Enter on it) opens it for editing.
 ///
 /// Ctrl/Cmd+F focuses the search and Ctrl/Cmd+N adds a player.
 class PlayersScreen extends ConsumerStatefulWidget {
@@ -32,9 +35,28 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     super.dispose();
   }
 
-  void _addPlayer() {
-    // TODO(#8): open the player form.
-    showAppSnackBar(context, 'Adding players is not available yet.');
+  void _addPlayer() => _openForm();
+
+  Future<void> _openForm([Player? player]) async {
+    final result = await showPlayerFormDialog(context, player: player);
+    if (result == null || !mounted) return;
+    final name = result.player.displayName;
+    switch (result.action) {
+      case PlayerFormAction.created:
+        showAppSnackBar(context, 'Added $name', kind: SnackBarKind.success);
+      case PlayerFormAction.updated:
+        showAppSnackBar(context, 'Saved $name', kind: SnackBarKind.success);
+      case PlayerFormAction.deleted:
+        final repository = ref.read(playerRepositoryProvider);
+        showAppSnackBar(
+          context,
+          'Deleted $name',
+          kind: SnackBarKind.success,
+          actionLabel: 'Undo',
+          // Saving the player as it was before the delete brings it back.
+          onAction: () => repository.save(result.player),
+        );
+    }
   }
 
   void _focusSearch() {
@@ -137,6 +159,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
           child: AppDataTable<Player>(
             columns: _columns,
             rows: shown,
+            onRowTap: _openForm,
             initialSortColumn: 0,
             empty: EmptyState(
               icon: Icons.search_off,

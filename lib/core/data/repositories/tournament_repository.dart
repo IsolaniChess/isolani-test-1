@@ -15,6 +15,11 @@ abstract interface class TournamentRepository {
   /// The tournament with [id], or null if there is none or it is deleted.
   Future<Tournament?> get(String id);
 
+  /// The tournaments the player with [playerId] is registered in, withdrawn
+  /// or not, sorted by name. Deleted registrations and tournaments are left
+  /// out.
+  Future<List<Tournament>> getForPlayer(String playerId);
+
   /// Inserts or updates [tournament] and returns it as stored, with
   /// `updatedAt` set to now.
   Future<Tournament> save(Tournament tournament);
