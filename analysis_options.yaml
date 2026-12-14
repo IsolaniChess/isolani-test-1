@@ -27,6 +27,8 @@ analyzer:
     # Generated code (drift, Riverpod, freezed, json_serializable).
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - android/**
+    - ios/**
 
 linter:
   rules:

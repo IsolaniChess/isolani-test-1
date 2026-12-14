@@ -4,7 +4,7 @@ A chess tournament organization app for tournament organizers and arbiters.
 
 ## Product decisions
 
-- **Flutter cross-platform desktop app**: Windows, macOS, Linux. Not mobile, not web.
+- **Flutter cross-platform app, desktop first**: Windows, macOS and Linux are the main platforms. Android and iOS (tablets and phones) are supported too, for example for result entry at the board: they must build and run, but screens are designed for desktop first (#44). Not web.
 - **Offline-first.** The app must work fully without internet at the venue. The local SQLite database is the source of truth; sync with a backend comes later (milestone M4).
 - **Back end deferred.** No server, accounts or rating calculations yet. Anything that needs a server goes behind an interface with a local or fake implementation.
 - **Logic runs locally.** Pairing and tiebreaks run inside the app, behind replaceable interfaces (`PairingEngine`, etc.).
@@ -25,7 +25,7 @@ Issue #1 confirms these choices; if it changes them, update this file.
 
 ```sh
 flutter pub get
-flutter run -d windows
+flutter run -d windows        # or: macos, linux, an Android emulator or device, an iOS simulator
 flutter analyze
 flutter test
 dart format .
@@ -82,5 +82,6 @@ gh project item-edit --project-id PVT_kwHOAL06pM4Bvkh8 --id "$ITEM" \
 - Keep UI widgets free of data access; screens read and write through repository interfaces and providers.
 - Build screens from the design system (`import 'core/ui/design_system.dart'`): `Spacing`/`Corners` instead of literal numbers, `AppButton`, `AppTextField`, `AppDataTable`, `showConfirmDialog`, `showAppSnackBar`, `EmptyState`/`LoadingState`, and the chess widgets. Colors come from the theme (`ColorScheme`, `ChessColors.of(context)`), never hard-coded. Review new widgets in the widget showcase (Settings → Widget showcase, debug builds).
 - Use enums for statuses and results, never free strings. Results: `1-0`, `½-½`, `0-1`, forfeits, unplayed.
-- Design for desktop: mouse and keyboard, hover states, keyboard shortcuts, compact density, resizable windows.
+- Design for desktop: mouse and keyboard, hover states, keyboard shortcuts, compact density, resizable windows. Keep screens usable on a touch screen and a phone-sized window (the app shell switches to a bottom navigation bar below 600 px).
+- Guard desktop-only plugins and APIs (such as `window_manager`) with `isDesktop(defaultTargetPlatform)` from `lib/core/platform.dart`, or put them behind an interface with a no-op implementation for mobile, like `WindowTitleService`.
 - Commit messages: imperative and short, e.g. `Add player list screen (#7)`.

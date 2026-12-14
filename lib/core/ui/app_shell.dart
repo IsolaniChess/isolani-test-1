@@ -11,8 +11,16 @@ import 'window_title.dart';
 /// Windows narrower than this get the compact sidebar.
 const sidebarExtendedMinWidth = 1000.0;
 
-/// The desktop layout every page sits in: sidebar navigation, app-wide
-/// keyboard shortcuts and the native window title.
+/// Windows narrower than this, such as a phone in portrait, get a bottom
+/// navigation bar instead of the sidebar.
+const bottomNavigationMaxWidth = 600.0;
+
+/// The layout every page sits in: navigation, app-wide keyboard shortcuts and
+/// the native window title.
+///
+/// Navigation is a sidebar, which collapses on windows narrower than
+/// [sidebarExtendedMinWidth]. Windows narrower than
+/// [bottomNavigationMaxWidth] (phones) get a bottom navigation bar instead.
 class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
@@ -66,25 +74,41 @@ class AppShell extends StatelessWidget {
           // Pages sit in routes whose focus scopes are inside this subtree, so
           // the shortcuts work without a focused widget. A page overrides an
           // intent with its own Actions around its content.
-          child: Scaffold(
-            body: LayoutBuilder(
-              builder: (context, constraints) {
-                final extended =
-                    constraints.maxWidth >= sidebarExtendedMinWidth;
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Sidebar(
-                      selected: selected,
-                      extended: extended,
-                      platform: platform,
-                    ),
-                    const VerticalDivider(width: 1, thickness: 1),
-                    Expanded(child: child),
-                  ],
-                );
-              },
-            ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final bottomNavigation = width < bottomNavigationMaxWidth;
+              final extended = width >= sidebarExtendedMinWidth;
+              // The page keeps its place in the tree in both layouts, so it
+              // keeps its state when the window is resized across them.
+              return Scaffold(
+                // Pages have their own app bar, which keeps clear of the
+                // status bar; this keeps the rest clear of notches and the
+                // home indicator on phones and tablets.
+                body: SafeArea(
+                  top: false,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!bottomNavigation) ...[
+                        _Sidebar(
+                          selected: selected,
+                          extended: extended,
+                          platform: platform,
+                        ),
+                        const VerticalDivider(width: 1, thickness: 1),
+                      ],
+                      Expanded(child: child),
+                    ],
+                  ),
+                ),
+                // A page outside the sections (not found) has no destination
+                // to select; it links back to the dashboard itself.
+                bottomNavigationBar: bottomNavigation && selected != null
+                    ? _BottomNavigation(selected: selected)
+                    : null,
+              );
+            },
           ),
         ),
       ),
@@ -161,6 +185,29 @@ class _Sidebar extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Navigation for narrow windows, such as phones. There is no room for the
+/// sync status here; it shows in the sidebar on wider windows.
+class _BottomNavigation extends StatelessWidget {
+  const _BottomNavigation({required this.selected});
+
+  final AppSection selected;
+
+  @override
+  Widget build(BuildContext context) => NavigationBar(
+    selectedIndex: selected.index,
+    onDestinationSelected: (index) => context.go(AppSection.values[index].path),
+    labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+    destinations: [
+      for (final section in AppSection.values)
+        NavigationDestination(
+          icon: Icon(section.icon),
+          selectedIcon: Icon(section.selectedIcon),
+          label: section.label,
+        ),
+    ],
+  );
 }
 
 class _ShortcutTooltip extends StatelessWidget {

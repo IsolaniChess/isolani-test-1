@@ -5,7 +5,7 @@ import 'core/routing/app_router.dart';
 import 'core/ui/theme/app_theme.dart';
 import 'core/ui/window_title.dart';
 
-/// Root widget of the Isolani desktop app.
+/// Root widget of the Isolani app.
 class IsolaniApp extends ConsumerWidget {
   const IsolaniApp({super.key});
 
