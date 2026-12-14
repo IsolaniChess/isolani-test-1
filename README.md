@@ -84,8 +84,9 @@ workflow):
 
 ### Branches
 
-- `dev` is the default branch. Feature branches start from `dev` and merge
-  back into it through pull requests.
+- `dev` is the default branch. Each issue gets its own branch,
+  `<issue number>-<short-slug>`, which starts from `dev` and merges back into
+  it through a pull request. GitHub deletes the branch once it's merged.
 - `main` only receives pull requests from `dev`, opened when a set of changes
   is ready to release. A ruleset on `main` requires every CI job above to pass
   (macOS build included) and allows merge commits only, so `dev` and `main`
