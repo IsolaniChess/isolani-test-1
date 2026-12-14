@@ -53,7 +53,7 @@ Out-of-scope ideas or follow-ups go into new issues (with an `area:` label, a `p
 
 - `dev` is the default and integration branch. Every feature, fix and chore branch starts from `dev` and goes back into `dev` through a PR, never into `main`.
 - One issue, one branch. Each issue gets its own branch, `<N>-<short-slug>`, used for that issue only: don't combine issues in one branch, and don't start an issue on another issue's branch. Small changes without an issue (docs, tooling) use `chore/<short-slug>`.
-- A branch is finished when its PR is merged into `dev`. GitHub then deletes it on GitHub automatically; delete the local copy too (`git branch -d <branch>`). Don't keep working on a merged branch: follow-up work gets a new issue and a new branch.
+- A branch is finished when its PR is merged into `dev`. GitHub then deletes it on GitHub automatically; delete the local copy too. After a squash merge git doesn't see the branch as merged, so check the PR is merged (`gh pr view <branch> --json state`) and then use `git branch -D <branch>`. Don't keep working on a merged branch: follow-up work gets a new issue and a new branch.
 - `main` is the release branch. It only takes PRs from `dev`, and only when the user decides to release. Don't open a `dev` → `main` PR unless the user asks for one. CI fails any PR into `main` that comes from another branch.
 - A ruleset on `main` blocks the merge until all CI checks pass, including the macOS build. It allows merge commits only (no squash or rebase), so `dev` and `main` keep the same history.
 - If a feature branch falls behind `dev` and conflicts, merge `origin/dev` into it. Don't rebase a branch that is already pushed.
