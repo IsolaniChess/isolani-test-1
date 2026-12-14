@@ -10,6 +10,7 @@ class AppDialog extends StatelessWidget {
     required this.title,
     required this.content,
     required this.actions,
+    this.leadingAction,
     this.icon,
     this.maxWidth = 480,
   });
@@ -20,12 +21,17 @@ class AppDialog extends StatelessWidget {
   /// Buttons at the bottom; the main action goes last.
   final List<Widget> actions;
 
+  /// A button on the left, apart from [actions], such as Delete in an edit
+  /// dialog.
+  final Widget? leadingAction;
+
   final IconData? icon;
   final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
+    final leadingAction = this.leadingAction;
 
     return AlertDialog(
       icon: icon == null ? null : Icon(icon),
@@ -40,7 +46,19 @@ class AppDialog extends StatelessWidget {
         Spacing.xl,
         Spacing.l,
       ),
-      actions: actions,
+      actionsAlignment: leadingAction == null
+          ? null
+          : MainAxisAlignment.spaceBetween,
+      actions: leadingAction == null
+          ? actions
+          : [
+              leadingAction,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: Spacing.s,
+                children: actions,
+              ),
+            ],
     );
   }
 }

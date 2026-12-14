@@ -5,6 +5,7 @@ import 'package:isolani/core/data/data.dart';
 import 'package:isolani/core/models/models.dart';
 import 'package:isolani/core/ui/app_shortcuts.dart';
 import 'package:isolani/core/ui/design_system.dart';
+import 'package:isolani/features/players/player_form_dialog.dart';
 import 'package:isolani/features/players/players_providers.dart';
 import 'package:isolani/features/players/players_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,8 +92,9 @@ void main() {
     expect(find.widgetWithText(AppButton, 'Add player'), findsNWidgets(2));
 
     await tester.tap(find.widgetWithText(AppButton, 'Add player').last);
-    await tester.pump();
-    expect(find.byType(SnackBar), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayerFormDialog), findsOneWidget);
+    expect(find.text('Add player'), findsWidgets);
   });
 
   testWidgets('lists every player, sorted by name', (tester) async {
@@ -208,7 +210,18 @@ void main() {
     expect(field.focusNode!.hasFocus, isTrue);
 
     await _pressShortcut(tester, LogicalKeyboardKey.keyN);
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(PlayerFormDialog), findsOneWidget);
+  });
+
+  testWidgets('clicking a player opens it for editing', (tester) async {
+    await _pump(tester, _players);
+
+    await tester.tap(find.text('Carlsen, Magnus'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit player'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Magnus'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Offerspill'), findsOneWidget);
   });
 
   testWidgets('shows players from the database as they change', (tester) async {
@@ -247,5 +260,61 @@ void main() {
     await tester.runAsync(() => repository.save(_players[0]));
     await tester.pumpAndSettle();
     expect(_shownNames(tester), ['Carlsen, Magnus', 'Tari, Aryan']);
+  });
+
+  testWidgets('adds, then deletes a player with undo', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWith((ref) {
+          final db = openTestDatabase();
+          ref.onDispose(db.close);
+          return db;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    tester.view
+      ..physicalSize = const Size(1200, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(Brightness.light),
+          home: const PlayersScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(AppButton, 'Add player').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'First name *'),
+      'Kari',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Last name *'),
+      'Berg',
+    );
+    await tester.tap(find.widgetWithText(AppButton, 'Add player').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Added Berg, Kari'), findsOneWidget);
+    expect(find.text('Berg, Kari'), findsOneWidget);
+
+    await tester.tap(find.text('Berg, Kari'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Deleted Berg, Kari'), findsOneWidget);
+    expect(find.text('No players yet'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Berg, Kari'), findsOneWidget);
   });
 }

@@ -40,6 +40,30 @@ class DriftTournamentRepository extends DriftRepository
       _byId(id).map((row) => row.toModel()).getSingleOrNull();
 
   @override
+  Future<List<Tournament>> getForPlayer(String playerId) {
+    final tournaments = db.tournaments;
+    final registrations = db.registrations;
+    // A player has at most one live registration per tournament, so the join
+    // gives each tournament once.
+    final query =
+        db.select(tournaments).join([
+            innerJoin(
+              registrations,
+              registrations.tournamentId.equalsExp(tournaments.id),
+            ),
+          ])
+          ..where(
+            tournaments.deletedAt.isNull() &
+                registrations.deletedAt.isNull() &
+                registrations.playerId.equals(playerId),
+          )
+          ..orderBy([
+            OrderingTerm(expression: tournaments.name.collate(Collate.noCase)),
+          ]);
+    return query.map((row) => row.readTable(tournaments).toModel()).get();
+  }
+
+  @override
   Future<Tournament> save(Tournament tournament) async {
     final stored = tournament.copyWith(updatedAt: now());
     await db.into(db.tournaments).insertOnConflictUpdate(stored.toCompanion());

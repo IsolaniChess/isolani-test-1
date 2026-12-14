@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isolani/core/data/database/app_database.dart';
+import 'package:isolani/core/data/drift/drift_player_repository.dart';
+import 'package:isolani/core/data/drift/drift_registration_repository.dart';
 import 'package:isolani/core/data/drift/drift_tournament_repository.dart';
 import 'package:isolani/core/models/models.dart';
 
@@ -83,5 +85,54 @@ void main() {
     expect(await tournaments.get(tournament.id), isNull);
     expect(await tournaments.watchAll().first, isEmpty);
     expect(await db.select(db.tournaments).get(), hasLength(1));
+  });
+
+  group('getForPlayer', () {
+    late DriftRegistrationRepository registrations;
+    late Player player;
+
+    setUp(() async {
+      registrations = DriftRegistrationRepository(db);
+      player = await DriftPlayerRepository(db).save(testPlayer());
+    });
+
+    test(
+      'lists the tournaments the player is registered in, by name',
+      () async {
+        final b = await tournaments.save(testTournament(name: 'b Cup'));
+        final a = await tournaments.save(testTournament(name: 'A Open'));
+        await tournaments.save(testTournament(name: 'Not entered'));
+        await registrations.save(testRegistration(b, player));
+        await registrations.save(
+          testRegistration(
+            a,
+            player,
+          ).copyWith(status: RegistrationStatus.withdrawn),
+        );
+
+        expect(await tournaments.getForPlayer(player.id), [a, b]);
+      },
+    );
+
+    test('leaves out deleted registrations and tournaments', () async {
+      final deletedTournament = await tournaments.save(testTournament());
+      await registrations.save(testRegistration(deletedTournament, player));
+      await tournaments.delete(deletedTournament.id);
+      final other = await tournaments.save(testTournament());
+      final registration = await registrations.save(
+        testRegistration(other, player),
+      );
+      await registrations.delete(registration.id);
+
+      expect(await tournaments.getForPlayer(player.id), isEmpty);
+    });
+
+    test('leaves out other players', () async {
+      final tournament = await tournaments.save(testTournament());
+      final other = await DriftPlayerRepository(db).save(testPlayer());
+      await registrations.save(testRegistration(tournament, other));
+
+      expect(await tournaments.getForPlayer(player.id), isEmpty);
+    });
   });
 }
