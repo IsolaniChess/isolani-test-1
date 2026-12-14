@@ -67,16 +67,29 @@ dart run build_runner watch      # keep regenerating while you work
 ### Continuous integration
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull
-request, on pushes to `main` and on demand (Actions → CI → Run workflow):
+request, on pushes to `main` and `dev`, and on demand (Actions → CI → Run
+workflow):
 
-1. **Format, analyze, test** on Ubuntu: `dart format` check, `flutter analyze`,
+1. **Source branch** (pull requests only): fails a pull request into `main`
+   that doesn't come from `dev`.
+2. **Format, analyze, test** on Ubuntu: `dart format` check, `flutter analyze`,
    `flutter test`, after running code generation. It also checks that the
    database schema dump in `drift_schemas/` is up to date (see
    [Changing the database schema](#changing-the-database-schema)).
-2. **Build** a release for each desktop platform on its own runner:
+3. **Build** a release for each desktop platform on its own runner:
    - Windows and Linux on every run.
-   - macOS only on pushes to `main` and manual runs, because macOS runner
-     minutes cost ten times as much on private repos.
+   - macOS only on pull requests into `main`, pushes to `main` and manual
+     runs, because macOS runner minutes cost ten times as much on private
+     repos.
+
+### Branches
+
+- `dev` is the default branch. Feature branches start from `dev` and merge
+  back into it through pull requests.
+- `main` only receives pull requests from `dev`, opened when a set of changes
+  is ready to release. A ruleset on `main` requires every CI job above to pass
+  (macOS build included) and allows merge commits only, so `dev` and `main`
+  keep the same history.
 
 CI uses Flutter 3.50.3 (`FLUTTER_VERSION` in the workflow). When you upgrade
 Flutter locally, update that value in the same pull request.
