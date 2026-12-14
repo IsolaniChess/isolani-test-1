@@ -13,6 +13,8 @@ const databaseName = 'isolani';
 ///   name from `windows/runner/Runner.rc`)
 /// - macOS: `~/Library/Application Support/<bundle id>/`
 /// - Linux: `~/.local/share/<application id>/`
+/// - Android: the app's private `files/` directory
+/// - iOS: `Library/Application Support/` in the app's container
 ///
 /// The file is created on first use. Queries run on a background isolate so
 /// they don't block the UI.

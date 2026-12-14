@@ -27,15 +27,16 @@ void main() {
   late FakeWindowTitleService windowTitles;
   late ProviderContainer container;
 
-  /// Starts the app in a window of [width] × 800 logical pixels.
+  /// Starts the app in a window of [width] × [height] logical pixels.
   Future<void> pumpApp(
     WidgetTester tester, {
     double width = 1200,
+    double height = 800,
     String? location,
     Map<String, String> tournamentNames = const {},
   }) async {
     tester.view
-      ..physicalSize = Size(width, 800)
+      ..physicalSize = Size(width, height)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -128,6 +129,84 @@ void main() {
     expect(rail(tester).labelType, NavigationRailLabelType.all);
     expect(find.text('Local only'), findsNothing);
     expect(find.byType(SyncStatusIndicator), findsOneWidget);
+  });
+
+  group('on a phone-sized window', () {
+    Future<void> pumpPhone(WidgetTester tester, {String? location}) =>
+        pumpApp(tester, width: 360, height: 740, location: location);
+
+    testWidgets('uses a bottom navigation bar instead of the sidebar', (
+      tester,
+    ) async {
+      await pumpPhone(tester);
+
+      expect(find.byType(NavigationRail), findsNothing);
+      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      expect(bar.selectedIndex, 0);
+
+      await tester.tap(find.byIcon(Icons.people_outline));
+      await tester.pumpAndSettle();
+      expect(pageTitle(tester), 'Players');
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        2,
+      );
+    });
+
+    testWidgets('every section fits without overflowing', (tester) async {
+      // Layout overflows are reported as test failures.
+      for (final location in [
+        '/',
+        '/tournaments',
+        '/tournaments/abc',
+        '/tournaments/abc/rounds/1',
+        '/players',
+        '/settings',
+      ]) {
+        await pumpPhone(tester, location: location);
+        expect(find.byType(NavigationBar), findsOneWidget, reason: location);
+      }
+    });
+
+    testWidgets('the not-found page has no bottom navigation bar', (
+      tester,
+    ) async {
+      await pumpPhone(tester, location: '/nope');
+
+      expect(pageTitle(tester), 'Page not found');
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('the page keeps its state when the window narrows', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1200, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            windowTitleServiceProvider.overrideWithValue(
+              FakeWindowTitleService(),
+            ),
+          ],
+          child: const MaterialApp(
+            home: AppShell(
+              location: '/players',
+              child: Material(child: TextField()),
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'Carlsen');
+      expect(find.byType(NavigationRail), findsOneWidget);
+
+      tester.view.physicalSize = const Size(360, 740);
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.text('Carlsen'), findsOneWidget);
+    });
   });
 
   testWidgets('opens a round of a tournament by its location', (tester) async {

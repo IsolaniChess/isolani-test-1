@@ -70,16 +70,32 @@ jobs:
   build:
     name: Build ${{ matrix.platform }}
     needs: check
-    runs-on: ${{ matrix.platform == 'windows' && 'windows-latest' || matrix.platform == 'macos' && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         # Every platform builds on every run. Actions minutes are free on
         # public repos. If the repo goes private, macOS minutes count 10x
-        # against the free allowance: limit macOS to pull requests into main,
-        # pushes to main and manual runs again.
-        platform: [windows, linux, macos]
+        # against the free allowance: limit the macOS and iOS builds to pull
+        # requests into main, pushes to main and manual runs again.
+        include:
+          - platform: windows
+            runner: windows-latest
+            target: windows
+          - platform: linux
+            runner: ubuntu-latest
+            target: linux
+          - platform: macos
+            runner: macos-latest
+            target: macos
+          - platform: android
+            runner: ubuntu-latest
+            target: apk
+          # Unsigned: signing and provisioning come with store releases.
+          - platform: ios
+            runner: macos-latest
+            target: ios --no-codesign
     steps:
       - uses: actions/checkout@v7
 
@@ -89,9 +105,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
 
+      # The Android Gradle plugin needs JDK 17 or newer. The runner image has
+      # the Android SDK already.
+      - name: Install Java
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
       - uses: ./.github/actions/setup-flutter
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
 
       - name: Build
-        run: flutter build ${{ matrix.platform }} --release
+        run: flutter build ${{ matrix.target }} --release

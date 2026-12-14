@@ -1,19 +1,24 @@
 # Isolani
 
 Chess tournament management for organizers and arbiters. Isolani is a
-cross-platform **desktop** app (Windows, macOS, Linux) built with Flutter. It
-works fully **offline**, with sync planned for when an internet connection is
-available.
+cross-platform app built with Flutter, designed for the **desktop** (Windows,
+macOS, Linux). It also runs on **Android and iOS** tablets and phones, for
+example for result entry at the board. It works fully **offline**, with sync
+planned for when an internet connection is available.
 
 ## Setup
 
 1. Install the [Flutter SDK](https://docs.flutter.dev/get-started/install)
    (stable channel, 3.50 or newer) and add `flutter/bin` to your `PATH`.
-2. Install the toolchain for your desktop platform:
+2. Install the toolchain for the platforms you build for:
    - **Windows:** Visual Studio 2022 (or Build Tools) with the
      *Desktop development with C++* workload.
    - **macOS:** Xcode and CocoaPods.
    - **Linux:** `clang cmake ninja-build pkg-config libgtk-3-dev`.
+   - **Android** (from any OS): [Android Studio](https://developer.android.com/studio)
+     with the Android SDK and an emulator (or a device), and JDK 17 or newer.
+     Android 7.0 (API 24) or newer.
+   - **iOS** (macOS only): Xcode with an iOS simulator. iOS 15 or newer.
 3. Check your setup with `flutter doctor`.
 4. Fetch dependencies:
 
@@ -27,11 +32,26 @@ available.
 flutter run -d windows   # or: -d macos, -d linux
 ```
 
+On Android or iOS, start an emulator or simulator (or connect a device) and
+run on it:
+
+```sh
+flutter emulators                 # list Android emulators and iOS simulators
+flutter emulators --launch <id>   # start one
+flutter devices                   # find its device id
+flutter run -d <device id>
+```
+
 Release build:
 
 ```sh
 flutter build windows    # or: macos, linux
+flutter build apk        # Android
+flutter build ios --no-codesign   # iOS, on macOS
 ```
+
+Android release builds are signed with the debug key for now, and iOS builds
+are unsigned: signing and store releases are not set up yet.
 
 ## Code quality
 
@@ -76,11 +96,12 @@ workflow):
    `flutter test`, after running code generation. It also checks that the
    database schema dump in `drift_schemas/` is up to date (see
    [Changing the database schema](#changing-the-database-schema)).
-3. **Build** a release for each desktop platform on its own runner:
-   Windows, Linux and macOS all build on every run. This is free because
-   the repo is public; on a private repo, macOS minutes count ten times
-   against the free allowance, so macOS would go back to building only for
-   pull requests into `main`.
+3. **Build** a release for each platform on its own runner: Windows,
+   Linux, macOS, Android (`flutter build apk`, on Linux) and iOS
+   (`flutter build ios --no-codesign`, on macOS) all build on every run.
+   This is free because the repo is public; on a private repo, macOS minutes
+   count ten times against the free allowance, so the macOS and iOS builds
+   would go back to building only for pull requests into `main`.
 
 ### Branches
 
@@ -99,7 +120,7 @@ Flutter locally, update that value in the same pull request.
 
 | Concern          | Choice                                              | Why |
 | ---------------- | --------------------------------------------------- | --- |
-| Platform         | Flutter desktop                                      | One codebase for Windows, macOS and Linux, with native performance and good support for keyboard and mouse use. |
+| Platform         | Flutter, desktop first                               | One codebase for Windows, macOS and Linux, with native performance and good support for keyboard and mouse use. The same code also runs on Android and iOS. |
 | State management | [Riverpod](https://riverpod.dev)                     | Compile-safe dependency injection and state, easy to test, and does not depend on the widget tree. Repositories and services can be overridden in tests. |
 | Routing          | [go_router](https://pub.dev/packages/go_router)      | The official, declarative router. Its URL-style paths and nested shell routes suit a desktop layout with a sidebar and deep links to tournaments and rounds. |
 | Local database   | [drift](https://drift.simonbinder.eu) on SQLite      | The local database is the source of truth for offline use. Drift gives type-safe queries, reactive streams for the UI and versioned migrations. See [Local database](#local-database). |
@@ -119,6 +140,8 @@ directory as `isolani.sqlite`:
 | ------- | ----------------------------------------------------- |
 | Windows | `%APPDATA%\com.staidigital\isolani\`                  |
 | macOS   | `~/Library/Application Support/<bundle id>/`          |
+| Android | the app's private `files/` directory                 |
+| iOS     | `Library/Application Support/` in the app's container |
 | Linux   | `~/.local/share/<application id>/`                    |
 
 Code lives in [`lib/core/data/`](lib/core/data/):
@@ -180,7 +203,11 @@ Each feature folder holds its own screens, widgets, providers and models.
 Every page sits inside the app shell (`lib/core/ui/app_shell.dart`): a
 sidebar that collapses on windows narrower than 1000 px, a slot for the sync
 status at the bottom of the sidebar, and the native window title, which shows
-the tournament being viewed. Routes are listed in
+the tournament being viewed. Windows narrower than 600 px, such as phones,
+get a bottom navigation bar instead of the sidebar (without the sync status).
+Android and iOS have no window title: `WindowTitleService` does nothing there,
+because `window_manager` only works on desktop. Guard other desktop-only code
+the same way, with `isDesktop` from `lib/core/platform.dart`. Routes are listed in
 [`lib/core/routing/app_router.dart`](lib/core/routing/app_router.dart); build
 locations with the `AppRoutes` helpers, e.g. `AppRoutes.round(id, 3)` for
 `/tournaments/<id>/rounds/3`.

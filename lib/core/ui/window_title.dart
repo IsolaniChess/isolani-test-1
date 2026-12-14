@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../data/tournament_name.dart';
+import '../platform.dart';
 
 /// Name of the app, shown in the window title.
 const appName = 'Isolani';
@@ -16,20 +18,39 @@ abstract interface class WindowTitleService {
 
 /// [WindowTitleService] for desktop windows, using `window_manager`.
 ///
-/// Call [initialize] before `runApp`.
+/// Only works on desktop: call [initializeWindowTitle] before `runApp`.
 class NativeWindowTitleService implements WindowTitleService {
   const NativeWindowTitleService();
-
-  /// Connects to the native window.
-  static Future<void> initialize() => windowManager.ensureInitialized();
 
   @override
   Future<void> setTitle(String title) => windowManager.setTitle(title);
 }
 
+/// [WindowTitleService] for platforms without a window title (Android, iOS).
+/// It does nothing.
+class NoWindowTitleService implements WindowTitleService {
+  const NoWindowTitleService();
+
+  @override
+  Future<void> setTitle(String title) async {}
+}
+
+/// The window title service for [platform]: `window_manager` on desktop,
+/// nothing on mobile, where `window_manager` has no implementation.
+WindowTitleService windowTitleServiceFor(TargetPlatform platform) =>
+    isDesktop(platform)
+    ? const NativeWindowTitleService()
+    : const NoWindowTitleService();
+
+/// Connects to the native window on desktop; does nothing on mobile. Call it
+/// before `runApp`.
+Future<void> initializeWindowTitle(TargetPlatform platform) async {
+  if (isDesktop(platform)) await windowManager.ensureInitialized();
+}
+
 /// The service that sets the native window title. Tests override it.
 final windowTitleServiceProvider = Provider<WindowTitleService>(
-  (ref) => const NativeWindowTitleService(),
+  (ref) => windowTitleServiceFor(defaultTargetPlatform),
 );
 
 /// Window title for the current page: the tournament first, if there is one.
