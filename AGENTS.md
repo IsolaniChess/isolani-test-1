@@ -34,7 +34,7 @@ dart run build_runner build   # after cloning and after changing drift/Riverpod/
 
 ## Workflow: one issue per thread
 
-The backlog is in GitHub issues on `staidigital/isolani-test-1`, tracked on the project board
+The backlog is in GitHub issues on `IsolaniChess/isolani-test-1`, tracked on the project board
 https://github.com/users/staidigital/projects/5 (milestones M1 Foundation → M2 Core tournament flow → M3 Polish & sharing → M4 Sync & publishing).
 
 When asked to "do #N":
