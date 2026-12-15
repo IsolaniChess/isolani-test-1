@@ -35,7 +35,7 @@ dart run build_runner build   # after cloning and after changing drift/Riverpod/
 ## Workflow: one issue per thread
 
 The backlog is in GitHub issues on `IsolaniChess/isolani-test-1`, tracked on the project board
-https://github.com/users/staidigital/projects/5 (milestones M1 Foundation → M2 Core tournament flow → M3 Polish & sharing → M4 Sync & publishing).
+https://github.com/orgs/IsolaniChess/projects/1 (milestones M1 Foundation → M2 Core tournament flow → M3 Polish & sharing → M4 Sync & publishing).
 
 When asked to "do #N":
 
@@ -62,11 +62,11 @@ Out-of-scope ideas or follow-ups go into new issues (with an `area:` label, a `p
 
 ```sh
 # Find the item id of issue N on the board
-ITEM=$(gh project item-list 5 --owner staidigital --format json --limit 200 \
+ITEM=$(gh project item-list 1 --owner IsolaniChess --format json --limit 200 \
   --jq '.items[] | select(.content.number == N) | .id')
 
-gh project item-edit --project-id PVT_kwHOAL06pM4Bvkh8 --id "$ITEM" \
-  --field-id PVTSSF_lAHOAL06pM4Bvkh8zhtkTJA --single-select-option-id <OPTION>
+gh project item-edit --project-id PVT_kwDOBz8rOc4Bv1Zu --id "$ITEM" \
+  --field-id PVTSSF_lADOBz8rOc4Bv1Zuzht0Ejw --single-select-option-id <OPTION>
 ```
 
 | Status | Option id |
