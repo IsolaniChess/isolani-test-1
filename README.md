@@ -2,9 +2,14 @@
 
 Chess tournament management for organizers and arbiters. Isolani is a
 cross-platform app built with Flutter, designed for the **desktop** (Windows,
-macOS, Linux). It also runs on **Android and iOS** tablets and phones, for
-example for result entry at the board. It works fully **offline**, with sync
-planned for when an internet connection is available.
+macOS, Linux). It also runs on **Android and iOS** tablets and phones.
+The app works **offline**. Sync is planned for later.
+
+For contributors, start with [AGENTS.md](AGENTS.md) and the
+[documentation index](docs/README.md).
+
+Review the [breaking changes register](docs/BREAKING_CHANGES.md#unreleased)
+when updating a feature branch or preparing a release.
 
 ## Setup
 
@@ -103,6 +108,8 @@ workflow):
    count ten times against the free allowance, so the macOS and iOS builds
    would go back to building only for pull requests into `main`.
 
+When upgrading Flutter locally, update `FLUTTER_VERSION` in the workflow in the same PR.
+
 ### Branches
 
 - `dev` is the default branch. Each issue gets its own branch,
@@ -112,9 +119,6 @@ workflow):
   is ready to release. A ruleset on `main` requires every CI job above to pass
   (macOS build included) and allows merge commits only, so `dev` and `main`
   keep the same history.
-
-CI uses Flutter 3.50.3 (`FLUTTER_VERSION` in the workflow). When you upgrade
-Flutter locally, update that value in the same pull request.
 
 ## Architecture
 
@@ -171,8 +175,10 @@ To change it:
 2. Run `dart run build_runner build`, then `dart run drift_dev make-migrations`.
    This saves the new schema in `drift_schemas/` and generates step-by-step
    migration helpers and a migration test.
-3. Write the migration in `AppDatabase.migration`, make the generated test
-   pass and commit everything, including `drift_schemas/`.
+3. Follow the [compatibility policy](docs/BREAKING_CHANGES.md). Implement
+   and test migrations in `AppDatabase.migration` for supported upgrades.
+   For unsupported development versions, document the break and test the
+   expected behavior. Keep schema checks passing and commit `drift_schemas/`.
 
 ### Folder structure
 
