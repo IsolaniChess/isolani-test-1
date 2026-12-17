@@ -2,9 +2,14 @@
 
 Chess tournament management for organizers and arbiters. Isolani is a
 cross-platform app built with Flutter, designed for the **desktop** (Windows,
-macOS, Linux). It also runs on **Android and iOS** tablets and phones, for
-example for result entry at the board. It works fully **offline**, with sync
-planned for when an internet connection is available.
+macOS, Linux). It also runs on **Android and iOS** tablets and phones.
+The app works **offline**. Sync is planned for later.
+
+For contributors, start with [AGENTS.md](AGENTS.md) and the
+[documentation index](docs/README.md).
+
+Review the [breaking changes register](docs/BREAKING_CHANGES.md#unreleased)
+when updating a feature branch or preparing a release.
 
 ## Setup
 
@@ -103,6 +108,8 @@ workflow):
    count ten times against the free allowance, so the macOS and iOS builds
    would go back to building only for pull requests into `main`.
 
+When upgrading Flutter locally, update `FLUTTER_VERSION` in the workflow in the same PR.
+
 ### Branches
 
 - `dev` is the default branch. Each issue gets its own branch,
@@ -112,9 +119,6 @@ workflow):
   is ready to release. A ruleset on `main` requires every CI job above to pass
   (macOS build included) and allows merge commits only, so `dev` and `main`
   keep the same history.
-
-CI uses Flutter 3.50.3 (`FLUTTER_VERSION` in the workflow). When you upgrade
-Flutter locally, update that value in the same pull request.
 
 ## Architecture
 
