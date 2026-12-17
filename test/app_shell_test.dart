@@ -258,6 +258,25 @@ void main() {
       expect(windowTitles.titles.last, 'Isolani');
     });
 
+    testWidgets('Android recent apps follows the current tournament', (
+      tester,
+    ) async {
+      final taskTitle = find.descendant(
+        of: find.byType(WindowTitleUpdater),
+        matching: find.byType(Title),
+      );
+      await pumpApp(
+        tester,
+        location: '/tournaments/abc',
+        tournamentNames: {'abc': 'Spring Open'},
+      );
+      expect(tester.widget<Title>(taskTitle).title, 'Spring Open – Isolani');
+
+      router().go('/players');
+      await tester.pumpAndSettle();
+      expect(tester.widget<Title>(taskTitle).title, appName);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
     testWidgets('falls back to the id when the name is unknown', (
       tester,
     ) async {
