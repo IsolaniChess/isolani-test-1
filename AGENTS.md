@@ -1,8 +1,7 @@
 # Agent instructions for Isolani
 
 Isolani helps organizers and arbiters manage chess tournaments. Read the
-[documentation index](docs/README.md) next, then the docs and decision records
-it maps to your task and anything the issue names.
+[documentation index](docs/README.md) next, then the docs it maps to your task and anything the issue names.
 
 - Never install new software on the host. If a task requires it, stop and report what is missing and why.
 - Prefer small, tested changes. Keep the app usable offline at the venue.
@@ -20,7 +19,7 @@ it maps to your task and anything the issue names.
 ## Repository and documentation
 
 - Follow the [repository layout](docs/REPOSITORY_STRUCTURE.md) and the status rules in the docs index.
-- Update affected docs or say "no doc impact" in the PR. Record decisions in [ADRs](docs/adr/README.md). Flag deviations and uncertainty.
+- Update affected docs or say "no doc impact" in the PR. Flag deviations and uncertainty.
 - Keep versions in project files and progress in GitHub. Avoid counts, verification dates, local paths and reliance on chat history.
 
 ## Breaking changes

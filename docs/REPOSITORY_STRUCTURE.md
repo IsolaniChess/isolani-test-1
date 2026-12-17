@@ -15,7 +15,7 @@ Status: accepted. Keep feature-specific code together and share common code thro
 | [drift_schemas/](../drift_schemas/) | Versioned database schemas |
 | [windows/](../windows/), [macos/](../macos/), [linux/](../linux/) | Desktop runners |
 | [android/](../android/), [ios/](../ios/) | Mobile runners |
-| [docs/](README.md) | Documentation and [decisions](adr/README.md) |
+| [docs/](README.md) | Project documentation |
 | [.github/](../.github/) | CI workflow and Flutter setup action |
 
 ## What Git tracks

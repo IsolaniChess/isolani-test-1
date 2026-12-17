@@ -1,10 +1,10 @@
 # Architecture
 
-Status: accepted. The [current implementation](SLICE.md) describes what runs today.
+Status: accepted.
 
 ## Stack
 
-[ADR-001](adr/001-framework-and-platform.md) covers Flutter on desktop and mobile.
+Isolani uses Flutter on desktop and mobile.
 Riverpod supplies state and dependencies. The [router](NAVIGATION.md)
 uses go_router.
 
@@ -14,10 +14,10 @@ Screens read repository providers through [data.dart](../lib/core/data/data.dart
 [Repository interfaces](../lib/core/data/repositories/) expose immutable
 Freezed models and streams. [Drift implementations](../lib/core/data/drift/)
 map between those models and SQLite rows, hide soft-deleted records and
-stamp updates. See [ADR-002](adr/002-sqlite-persistence.md).
+stamp updates.
 
-Keep tournament rules independent of widgets and storage. The boundary for
-future pairing and tiebreak logic is defined in [ADR-003](adr/003-domain-logic.md).
+Keep tournament rules independent of widgets and storage. Run pairing and
+tiebreak calculations locally behind replaceable interfaces.
 
 ## Platform boundaries
 

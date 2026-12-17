@@ -20,5 +20,4 @@ The [web proposal](FEATURE_PROPOSALS.md#web-client) aims for the same workflows.
 
 ## Scope
 
-See the [platform decision](adr/001-framework-and-platform.md) and
-[first-release criteria](IMPLEMENTATION_PLAN.md). Sync is planned for later.
+See the [first-release criteria](IMPLEMENTATION_PLAN.md). Sync is planned for later.
