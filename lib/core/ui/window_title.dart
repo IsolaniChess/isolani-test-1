@@ -57,7 +57,7 @@ final windowTitleServiceProvider = Provider<WindowTitleService>(
 String windowTitle({String? tournament}) =>
     tournament == null ? appName : '$tournament – $appName';
 
-/// Keeps the native window title in step with the tournament being viewed.
+/// Keeps the desktop window and Android task titles in step with the tournament.
 class WindowTitleUpdater extends ConsumerStatefulWidget {
   const WindowTitleUpdater({
     super.key,
@@ -92,6 +92,13 @@ class _WindowTitleUpdaterState extends ConsumerState<WindowTitleUpdater> {
     if (title != _applied) {
       _applied = title;
       unawaited(ref.read(windowTitleServiceProvider).setTitle(title));
+    }
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return Title(
+        title: title,
+        color: Theme.of(context).colorScheme.primary,
+        child: widget.child,
+      );
     }
     return widget.child;
   }
