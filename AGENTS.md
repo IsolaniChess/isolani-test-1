@@ -1,9 +1,8 @@
 # Agent instructions for Isolani
 
-Isolani helps organizers and arbiters manage chess tournaments. Read the
-[documentation index](docs/README.md) next, then the docs it maps to your task and anything the issue names.
+Read the [docs index](docs/README.md), the docs for your task and any named in the issue.
 
-- Never install new software on the host. If a task requires it, stop and report what is missing and why.
+- Never install host software. If required, stop and explain what is missing and why.
 - Prefer small, tested changes. Keep the app usable offline at the venue.
 - Verify third-party licenses before reuse or redistribution.
 - Never commit real player data, personal databases, credentials, generated Dart files or build caches.
@@ -26,8 +25,13 @@ Isolani helps organizers and arbiters manage chess tournaments. Read the
 
 **Current phase — pre-release development.** Stay in this phase until the user explicitly directs a change here.
 
-- Breaking changes are allowed. You can drop support for earlier development builds. Skip shims, deprecated APIs and migrations for them unless explicitly requested.
-- Update callers, tests and docs together. Protect real data. Get approval to drop agreed functionality or impose lasting compatibility rules.
+- Breaking changes are explicitly permitted.
+- Do not maintain backward compatibility with previous development versions unless explicitly requested.
+- Do not introduce compatibility layers, legacy aliases, fallback implementations, deprecated APIs or database migrations solely to support previous development versions.
+- Remove obsolete implementations when replacing functionality.
+- Update affected callers, tests and documentation together.
+- Never silently destroy real user data.
+- Get approval to drop agreed functionality or impose lasting compatibility rules.
 - Record breaks in the [register](docs/BREAKING_CHANGES.md) and PR.
 
 ## Commands
@@ -51,7 +55,7 @@ and its [board](https://github.com/orgs/IsolaniChess/projects/1).
 Milestones run from M1 Foundation through M2 Core tournament flow, M3 Polish
 & sharing and M4 Sync & publishing.
 
-Work on one issue per thread and branch. When asked to "do #N" follow these steps.
+Use one thread and branch per issue. For "do #N" follow these steps.
 
 1. Read `gh issue view N` and report unmet dependencies before starting.
 2. Move the card to **In progress** and assign `staidigital`.
@@ -63,7 +67,7 @@ Work on one issue per thread and branch. When asked to "do #N" follow these step
 ### Branches
 
 - Merge `origin/dev` to resolve conflicts on pushed branches. Never rebase them.
-- After merge GitHub deletes the remote branch. Verify with `gh pr view <branch> --json state` before deleting the local branch (use `git branch -D <branch>` after a confirmed squash merge). Start fresh for follow-ups.
+- Verify merge with `gh pr view <branch> --json state` before local deletion (`git branch -D <branch>` after squash). Start fresh for follow-ups.
 - Only open release PRs from `dev` to `main` on explicit request. Follow the [release rules](README.md#branches).
 
 ### Moving a card on the board

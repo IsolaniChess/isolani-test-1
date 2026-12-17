@@ -16,10 +16,12 @@ The [project phase](../AGENTS.md#breaking-changes) controls this policy.
 Only change it at the user's direction. Dates, branch names, tags, version
 numbers and release builds do not change the phase.
 
-Breaking changes are allowed. Previous development builds have no backward
-compatibility guarantee. Remove obsolete code and update all affected callers,
-tests and docs together. Unless explicitly requested, avoid wrappers, aliases, deprecated APIs
-and migrations that serve only earlier development builds.
+- Breaking changes are explicitly permitted.
+- Do not maintain backward compatibility with previous development versions unless explicitly requested.
+- Do not introduce compatibility layers, legacy aliases, fallback implementations, deprecated APIs or database migrations solely to support previous development versions.
+- Remove obsolete implementations when replacing functionality.
+- Update affected callers, tests and documentation together.
+- Never silently destroy real user data.
 
 Get approval before dropping agreed functionality or adding permanent
 compatibility requirements. Document incompatible development databases and
