@@ -175,8 +175,10 @@ To change it:
 2. Run `dart run build_runner build`, then `dart run drift_dev make-migrations`.
    This saves the new schema in `drift_schemas/` and generates step-by-step
    migration helpers and a migration test.
-3. Write the migration in `AppDatabase.migration`, make the generated test
-   pass and commit everything, including `drift_schemas/`.
+3. Follow the [compatibility policy](docs/BREAKING_CHANGES.md). Implement
+   and test migrations in `AppDatabase.migration` for supported upgrades.
+   For unsupported development versions, document the break and test the
+   expected behavior. Keep schema checks passing and commit `drift_schemas/`.
 
 ### Folder structure
 

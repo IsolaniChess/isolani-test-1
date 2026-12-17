@@ -10,20 +10,27 @@ A private refactor with all callers updated and no observable impact needs
 no entry. Check consumers across features, including imports, exports,
 routes, repository interfaces and persisted values.
 
-## Before the first public release
+## Pre-release development
 
-Prefer a clean implementation. Remove obsolete code and update callers,
-tests and documentation together. Avoid compatibility wrappers, aliases and
-fallbacks unless a concrete consumer needs them. An existing test can change
-when the agreed behavior changes.
+The [project phase](../AGENTS.md#breaking-changes) controls this policy.
+Only change it at the user's direction. Dates, branch names, tags, version
+numbers and release builds do not change the phase.
 
-Get explicit approval before removing or breaking agreed functionality.
-Call out incompatible changes to development databases before merging.
-Never silently discard real data or reset a user's database. Follow the
-[schema migration steps](../README.md#changing-the-database-schema) for
-table changes.
+Breaking changes are allowed. Previous development builds have no backward
+compatibility guarantee. Remove obsolete code and update all affected callers,
+tests and docs together. Unless explicitly requested, avoid wrappers, aliases, deprecated APIs
+and migrations that serve only earlier development builds.
 
-## From the first public release
+Get approval before dropping agreed functionality or adding permanent
+compatibility requirements. Document incompatible development databases and
+any steps needed to recreate disposable test data. Never silently reset a
+user's database or discard real data. Keep [schema checks](../README.md#changing-the-database-schema)
+passing.
+
+## Released versions
+
+When preparing the first public release, explicitly review the project phase
+with the user and record which formats will be supported.
 
 Internal APIs remain open to refactoring. Preserve data from released versions
 through tested migrations. Where a format changes, load a fixture written

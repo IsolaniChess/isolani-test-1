@@ -11,7 +11,7 @@ Isolani helps organizers and arbiters manage chess tournaments. Read the
 ## Product and stack
 
 - Use Flutter stable. Design for Windows, macOS and Linux first. Support Android and iOS phones and tablets (#44). Web is [future work](docs/FEATURE_PROPOSALS.md). Keep public results in a separate website project.
-- Use Riverpod for state and dependency injection, go_router for navigation and Drift with SQLite as the local source of truth. See [architecture](docs/ARCHITECTURE.md). Update the guidance if [issue #1](https://github.com/IsolaniChess/isolani-test-1/issues/1) changes these decisions.
+- Use Riverpod, go_router and Drift with local SQLite. See [architecture](docs/ARCHITECTURE.md). Update this if [issue #1](https://github.com/IsolaniChess/isolani-test-1/issues/1) changes these decisions.
 - Defer sync to M4. Leave servers, accounts and rating calculations out for now. Put server-dependent behavior behind interfaces with local or fake implementations.
 - Generate UUIDs on the client. Use UTC for `createdAt` and `updatedAt`, and soft-delete with `deletedAt`.
 - Keep pairing and tiebreak logic local, independently testable and behind replaceable interfaces such as `PairingEngine`.
@@ -24,9 +24,11 @@ Isolani helps organizers and arbiters manage chess tournaments. Read the
 
 ## Breaking changes
 
-- Refactor freely and remove obsolete code. Update callers, tests and docs together.
-- Get explicit approval to break agreed behavior or impose lasting compatibility rules. Protect user data and test migrations.
-- Follow the [compatibility policy](docs/BREAKING_CHANGES.md). Record breaking changes there and in the PR.
+**Current phase — pre-release development.** Stay in this phase until the user explicitly directs a change here.
+
+- Breaking changes are allowed. You can drop support for earlier development builds. Skip shims, deprecated APIs and migrations for them unless explicitly requested.
+- Update callers, tests and docs together. Protect real data. Get approval to drop agreed functionality or impose lasting compatibility rules.
+- Record breaks in the [register](docs/BREAKING_CHANGES.md) and PR.
 
 ## Commands
 
@@ -40,9 +42,7 @@ flutter analyze
 flutter test
 ```
 
-Regenerate after cloning, pulling or editing annotated Drift, Riverpod, Freezed
-or JSON code. Follow the [migration steps](README.md#changing-the-database-schema)
-when changing database tables.
+Regenerate after cloning or changing annotated code. Follow the [schema steps](README.md#changing-the-database-schema) for table changes.
 
 ## GitHub workflow
 
